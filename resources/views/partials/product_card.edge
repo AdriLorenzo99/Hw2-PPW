@@ -1,0 +1,13 @@
+{{-- resources/views/partials/product_card.edge --}}
+{{-- Component ini menerima variabel: name, slug, image, motto --}}
+
+<a href="/{{ slug }}" class="product-card">
+    <div class="product-image">
+        {{-- Menggunakan sintaksis asset() yang aman --}}
+        <img src="{{ asset('images/' + image) }}" alt="{{ name }}" style="height: 100%;">
+    </div>
+    <div class="product-info">
+        <h3>{{ name }}</h3>
+        <p class="product-motto">{{ motto }}</p>
+    </div>
+</a>

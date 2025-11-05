@@ -1,0 +1,35 @@
+@layout.app({title: 'Hasil Pencarian'})
+@slot('main')
+
+<section class="search-hero" style="padding: 4rem 0; background-color: #f0f4f8;">
+    <div class="container">
+        <h2 style="font-size: 2.2rem; margin-bottom: 0.5rem; color: #1a365d;">Hasil Pencarian</h2>
+        <p style="font-size: 1.1rem; color: #666;">
+            Menampilkan hasil untuk: **{{ query || 'Semua Produk' }}**
+        </p>
+    </div>
+</section>
+
+<section class="products" style="padding: 3rem 0;">
+    <div class="container">
+
+        @if(products.length)
+        <div class="products-grid">
+            {{-- Menggunakan reusable component product_card --}}
+            @each(product in products)
+            @component('partials/product_card', product)
+            @end
+            @endeach
+        </div>
+        @else
+        <div style="text-align: center; padding: 3rem;">
+            <h3 style="color: #e53e3e;">Produk tidak ditemukan.</h3>
+            <p>Coba kata kunci lain atau kembali ke halaman <a href="/">Home</a>.</p>
+        </div>
+        @endif
+
+    </div>
+</section>
+
+@endslot
+@end

@@ -1,0 +1,99 @@
+@layout.app({title: baseGame.name })
+@slot('main')
+
+<section class="game-hero">
+    <div class="container">
+        {{-- Menggunakan baseGame dari Controller --}}
+        <h2>Top Up {{ baseGame.name }}</h2>
+        <p>{{ baseGame.motto }}</p>
+    </div>
+</section>
+
+<section class="user-input" style="padding: 2rem 0;">
+    <div class="container" style="max-width: 600px; background: white; padding: 1.5rem; border-radius: 8px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+        <h3 style="color: #1a365d; margin-bottom: 1rem;">1. Masukkan Detail Akun</h3>
+        
+        {{-- FORM UTAMA YANG AKAN DIKIRIMKAN UNTUK SEMUA PAKET --}}
+        <form id="purchaseForm" action="{{ route('add_to_wishlist') }}" method="POST">
+            {{ csrfField() }}
+            
+            <div style="margin-bottom: 1rem;">
+                <label for="name" style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Nama Anda:</label>
+                <input type="text" id="name" name="name" placeholder="Masukkan Nama Pelanggan" required 
+                       style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+            </div>
+            
+            <div style="margin-bottom: 1rem;">
+                <label for="userId" style="display: block; margin-bottom: 0.5rem; font-weight: bold;">ID Game:</label>
+                <input type="text" id="userId" name="userId" placeholder="Masukkan User ID (Contoh: 123456789)" required 
+                       style="width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px;">
+            </div>
+            
+            {{-- HIDDEN INPUTS YANG AKAN DIISI OLEH JAVASCRIPT --}}
+            <input type="hidden" id="productName" name="productName">
+            <input type="hidden" id="price" name="price">
+            {{-- Hidden input GAME diisi dari data Controller --}}
+            <input type="hidden" id="gameName" name="game" value="{{ baseGame.name }}"> 
+            
+        </form>
+    </div>
+</section>
+
+<section class="game-packages">
+    <div class="container">
+        <div class="section-title">
+            <h2>2. Pilih Paket Top Up</h2>
+            <p>Daftar paket untuk game **{{ baseGame.name }}**:</p>
+        </div>
+        <div class="packages-grid">
+            
+            @if(packages.length)
+                {{-- PERULANGAN DINAMIS DARI DATA CONTROLLER (packages) --}}
+                @each(p in packages)
+                <div class="package-card">
+                    <div class="package-image">
+                        {{-- Menggunakan p.image dari data paket --}}
+                        <img src="{{ asset('images/' + p.image) }}" alt="{{ p.name }}"> 
+                    </div>
+                    <div class="package-text-content">
+                        <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem; color: #1a365d;">{{ p.name }}</h3>
+                        <div class="package-price">{{ p.price }}</div>
+                        <p class="package-desc">{{ p.description }}</p>
+                        
+                        {{-- Tombol Beli: Menggunakan JavaScript untuk mengisi hidden input --}}
+                        <button type="submit" class="btn btn-buy" 
+                                onclick="submitPurchase('{{ p.name }}', '{{ p.price }}')">Beli Sekarang</button>
+                    </div>
+                </div>
+                @endeach
+            @else
+                <p style="text-align: center; width: 100%; padding: 2rem;">Belum ada paket top up yang ditambahkan untuk game ini.</p>
+            @endif
+
+        </div>
+    </div>
+</section>
+
+{{-- Script JS untuk mengisi hidden field dan submit form --}}
+<script>
+function submitPurchase(productName, price) {
+    const nameInput = document.getElementById('name');
+    const userIdInput = document.getElementById('userId');
+    
+    // Cek input utama
+    if (!nameInput || !userIdInput || nameInput.value.trim() === '' || userIdInput.value.trim() === '') {
+        alert('Mohon isi Nama Anda dan ID Game di langkah 1 terlebih dahulu!');
+        return;
+    }
+
+    // Isi hidden input dengan detail paket yang dipilih
+    document.getElementById('productName').value = productName;
+    document.getElementById('price').value = price;
+    
+    // Submit form purchase
+    document.getElementById('purchaseForm').submit();
+}
+</script>
+
+@endslot
+@end

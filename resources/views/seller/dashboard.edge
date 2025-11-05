@@ -1,0 +1,38 @@
+@layout.app({title: 'Seller Dashboard'})
+@slot('main')
+
+<section class="seller-hero" style="padding: 3rem 0; background-color: #f0f8f0;">
+    <div class="container">
+        {{-- PERBAIKAN: Menggunakan variabel 'username' dari Controller --}}
+        <h2 style="font-size: 2.2rem; margin-bottom: 0.5rem; color: #38a169;">Selamat Datang, {{ username }}!</h2> 
+        <p style="font-size: 1.1rem; color: #4a5568;">Kelola daftar produk Anda di Bluupoint.</p>
+
+        {{-- Link ke fungsi Seller lainnya --}}
+        <div style="margin-top: 1rem;">
+            <a href="{{ route('seller.add_item') }}" class="btn" style="background-color: #4299e1;">+ Tambah Item
+                Baru</a>
+            <a href="{{ route('seller.wishlists') }}" class="btn" style="background-color: #e53e3e;">Lihat Wishlists</a>
+        </div>
+    </div>
+</section>
+
+<section class="products" style="padding: 4rem 0;">
+    <div class="container">
+        <h3 style="color: #1a365d; margin-bottom: 2rem;">Produk Aktif Anda (Total: {{ products.length }})</h3>
+
+        <div class="products-grid">
+            {{-- Menggunakan reusable component product_card --}}
+            @each(product in products)
+            @component('partials/product_card', product)
+            @end
+            @endeach
+        </div>
+        
+        @if(products.length === 0)
+        <p style="text-align: center; padding: 2rem; color: #666;">Belum ada produk terdaftar.</p>
+        @endif
+    </div>
+</section>
+
+@endslot
+@end

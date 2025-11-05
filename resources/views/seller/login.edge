@@ -1,0 +1,38 @@
+@layout.app({title: 'Seller Login'})
+@slot('main')
+
+<section class="seller-login-form" style="padding: 6rem 0; background-color: #f8f9fa;">
+    <div class="container" style="max-width: 400px; margin: 0 auto; background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,0.1);">
+        
+        <h2 style="font-size: 2rem; margin-bottom: 1.5rem; color: #1a365d; text-align: center;">Seller Login</h2>
+        <p style="text-align: center; color: #666; margin-bottom: 2rem;">Masukkan Username Anda untuk mengakses Dashboard.</p>
+
+        {{-- FORM INI MENGARAH KE RUTE POST seller.handle_login --}}
+        <form action="{{ route('seller.handle_login') }}" method="POST">
+            {{ csrfField() }}
+            
+            <div style="margin-bottom: 1.5rem;">
+                <label for="username" style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Username:</label>
+                <input type="text" id="username" name="username" placeholder="cth: Blupoint_Admin" required 
+                       style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <label for="password" style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Password:</label>
+                <input type="password" id="password" name="password" placeholder="Masukkan Password" required 
+                       style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+            </div>
+            
+            <button type="submit" class="btn" style="width: 100%; background-color: #48bb78; border: none; padding: 0.75rem; color: white; font-weight: 700; border-radius: 4px; cursor: pointer; transition: background-color 0.3s;">
+                Masuk ke Dashboard
+            </button>
+        </form>
+        
+        <p style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem;">
+            <a href="{{ route('home') }}" style="color: #4299e1; text-decoration: none;">Kembali ke Beranda</a>
+        </p>
+    </div>
+</section>
+
+@endslot
+@end

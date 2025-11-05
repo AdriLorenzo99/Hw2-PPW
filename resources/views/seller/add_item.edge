@@ -1,0 +1,126 @@
+@layout.app({title: 'Tambah Item'})
+@slot('main')
+
+<section class="add-item-hero" style="padding: 4rem 0; background-color: #ebf8ff;">
+    <div class="container" style="max-width: 600px;">
+        <h2 style="font-size: 2.5rem; margin-bottom: 1.5rem; color: #1a365d; text-align: center;">Tambah Paket Top-Up Baru</h2>
+
+        <form id="addItemForm" action="{{ route('seller.add_item.post') }}" method="POST" style="background: white; padding: 2rem; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);">
+            
+            {{ csrfField() }}
+            
+            <div style="margin-bottom: 1.5rem;">
+                <label for="base_game_slug" style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Pilih Game</label>
+                <select id="gameSlugSelect" name="base_game_slug" required 
+                       style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;"
+                       onchange="updateCurrency()">
+                    <option value="">-- Pilih Game --</option>
+                    @each(game in games)
+                        <option 
+                            value="{{ game.slug }}" 
+                            data-currency="{{ game.slug === 'mobile-legends' ? 'Diamond' : (game.slug === 'pubg' ? 'UC' : 'Robux') }}"
+                            data-image="{{ game.image }}">
+                            {{ game.name }}
+                        </option>
+                    @endeach
+                </select>
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label for="amount" style="display: block; margin-bottom: 0.5rem; font-weight: 600;">
+                    Jumlah (<span id="currencyLabel">...</span>)
+                </label>
+                <input type="number" id="amount" name="amount" placeholder="Masukkan Angka Saja" required 
+                       style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+                <small style="color: #4a5568;">Mata uang akan otomatis ditambahkan.</small>
+            </div>
+            
+            <div style="margin-bottom: 1.5rem;">
+                <label for="price" style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Harga Jual (Rp)</label>
+                <input type="number" id="price" name="price" placeholder="Contoh: 15000" required 
+                       style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px;">
+            </div>
+
+            <div style="margin-bottom: 1.5rem;">
+                <label for="description" style="display: block; margin-bottom: 0.5rem; font-weight: 600;">Deskripsi Paket</label>
+                <textarea id="description" name="description" placeholder="Contoh: Paket ini ideal untuk top up harian." required 
+                       style="width: 100%; padding: 0.75rem; border: 1px solid #ccc; border-radius: 4px; height: 100px;"></textarea>
+            </div>
+            
+            <div id="imagePreview" style="margin-bottom: 1.5rem; text-align: center; border: 1px dashed #ccc; padding: 10px; display: none;">
+                <p>Gambar Otomatis Terpilih:</p>
+                <img id="autoImage" style="max-height: 80px; margin-top: 10px;">
+                <p id="imageFileName" style="font-size: 0.8rem; color: #718096; margin-top: 5px;"></p>
+            </div>
+
+            {{-- INPUTS TERSEMBUNYI UNTUK DATA OTOMATIS --}}
+            <input type="hidden" id="currencyNameInput" name="currency_name" required>
+            <input type="hidden" id="imageFileInput" name="image_file" required>
+            <input type="hidden" name="name" id="productNameInput" required> {{-- Diisi oleh JS --}}
+
+            <button type="submit" class="btn" style="width: 100%; background-color: #38a169; color: white; padding: 0.75rem; border-radius: 4px; font-weight: 700; border: none; cursor: pointer;">Simpan Produk Baru</button>
+            <a href="{{ route('seller.dashboard') }}" style="display: block; text-align: center; margin-top: 1rem; color: #4299e1; text-decoration: none;">← Kembali ke Dashboard</a>
+        </form>
+    </div>
+</section>
+
+<script>
+    const currencyMap = {
+        'mobile-legends': { name: 'Diamond', image: 'diamond_ml.png' },
+        'pubg': { name: 'UC', image: 'UC_PUBG.png' },
+        'roblox': { name: 'Robux', image: 'Robux.png' },
+    };
+
+    function updateCurrency() {
+        const select = document.getElementById('gameSlugSelect');
+        const currencyLabel = document.getElementById('currencyLabel');
+        const currencyInput = document.getElementById('currencyNameInput');
+        const imageInput = document.getElementById('imageFileInput');
+        const imagePreviewDiv = document.getElementById('imagePreview');
+        const autoImage = document.getElementById('autoImage');
+        const imageFileName = document.getElementById('imageFileName');
+        const amountInput = document.getElementById('amount');
+        const productNameInput = document.getElementById('productNameInput');
+        
+        const selectedSlug = select.value;
+
+        if (selectedSlug && currencyMap[selectedSlug]) {
+            const data = currencyMap[selectedSlug];
+            
+            // 1. Update Label & Input Mata Uang
+            currencyLabel.textContent = data.name;
+            currencyInput.value = data.name;
+            
+            // 2. Update Path Gambar (Otomatis)
+            imageInput.value = data.image;
+            
+            // 3. Tampilkan Preview Gambar
+            autoImage.src = `/images/${data.image}`; // Menggunakan root path /images
+            imageFileName.textContent = data.image;
+            imagePreviewDiv.style.display = 'block';
+
+            // 4. Update Nama Produk Otomatis (Saat form disubmit)
+            const updateProductName = () => {
+                const amount = amountInput.value.trim();
+                productNameInput.value = amount ? `${amount} ${data.name}` : `[Input Amount] ${data.name}`;
+            };
+
+            // Tambahkan listener untuk otomatis update nama produk saat jumlah diubah
+            amountInput.oninput = updateProductName;
+            updateProductName(); // Panggil sekali untuk inisialisasi
+        } else {
+            // Reset jika tidak ada game yang dipilih
+            currencyLabel.textContent = '...';
+            currencyInput.value = '';
+            imageInput.value = '';
+            imagePreviewDiv.style.display = 'none';
+            amountInput.oninput = null;
+        }
+    }
+
+    // Panggil saat halaman dimuat
+    document.addEventListener('DOMContentLoaded', updateCurrency); 
+</script>
+
+@endslot
+@end

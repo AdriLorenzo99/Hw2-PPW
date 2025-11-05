@@ -1,0 +1,70 @@
+@layout.app({title: 'Home'})
+@slot('main')
+
+<section class="hero">
+  <div class="container">
+    <h2>Top Up Game Mudah & Terpercaya</h2>
+    <p>Dapatkan koin, diamond, dan item game favorit Anda dengan proses cepat dan aman hanya di Bluupoint - Platform top
+      up gaming nomor 1 di Indonesia!</p>
+    <a href="#products" class="btn">Pilih Game</a>
+  </div>
+</section>
+
+<section class="products" id="products">
+  <div class="container">
+    <div class="section-title">
+      <h2>Game Populer</h2>
+      <p>Pilih game favorit Anda dan lakukan top up sekarang dengan harga terbaik</p>
+    </div>
+    <div class="products-grid">
+      
+      @if(products && products.length)
+        @each(product in products)
+        <a href="/{{ product.slug }}" class="product-card">
+          <div class="product-image">
+            {{-- PERBAIKAN: Menggunakan sintaksis asset() yang aman --}}
+            <img src="{{ asset('images/' + product.image) }}" alt="{{ product.name }}" style="height: 100%;">
+          </div>
+          <div class="product-info">
+            <h3>{{ product.name }}</h3>
+            <p class="product-motto">{{ product.motto }}</p>
+          </div>
+        </a>
+        @endeach
+      @else
+        <p style="text-align: center; width: 100%; color: #e53e3e;">Tidak ada produk yang ditemukan.</p>
+      @endif
+      
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="container">
+    <div class="features-grid">
+      <div class="feature">
+        <div class="feature-icon">⚡</div>
+        <h3>Proses Cepat</h3>
+        <p>Top up diproses dalam waktu kurang dari 3 menit setelah pembayaran dikonfirmasi</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔒</div>
+        <h3>100% Aman</h3>
+        <p>Transaksi aman terjamin dengan sistem keamanan berlapis</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🎮</div>
+        <h3>Banyak Pilihan</h3>
+        <p>Paket top up fleksibel untuk berbagai kebutuhan gamer</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🛡️</div>
+        <h3>Garansi Uang Kembali</h3>
+        <p>Jaminan uang kembali jika top up tidak masuk</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+@endslot
+@end
